@@ -256,6 +256,52 @@ describe("the Graviss dock panels", () => {
     expect(empty.bottom).toBeLessThanOrEqual(results.element.getBoundingClientRect().bottom);
   });
 
+  it("keeps both panels loading until the model's list of load cases settles", async () => {
+    const filter = mainModule.getFilterPanel();
+    const results = mainModule.getResultsPanel();
+    const loadCases = Promise.withResolvers();
+    const session = new TestSession(ANALYSED_MODEL);
+    const readCases = spyOn(session, "getLoadCases").and.returnValue(loadCases.promise);
+    const viewDocument = mainModule.createViewDocument({ fallbackData: { graphics: [{}] } });
+    viewer = mainModule.createViewer(session, { viewDocument });
+    const pane = lumine.workspace.getCenter().getActivePane();
+    pane.addItem(viewer);
+    pane.activateItem(viewer);
+    filter.show();
+    results.show();
+    await conditionPromise(() => readCases.calls.any());
+
+    for (const panel of [filter, results]) {
+      expect(panel.loader.hidden).toBeFalse();
+      expect(panel.empty.hidden).toBeTrue();
+      expect(panel.body.hidden).toBeTrue();
+    }
+    loadCases.resolve(ANALYSED_MODEL.loadCases);
+    await conditionPromise(() => viewer.modelPresentation.state === "ready");
+    expect(filter.loader.hidden).toBeTrue();
+    expect(results.loader.hidden).toBeTrue();
+    expect(results.caseList.children.length).toBe(ANALYSED_MODEL.loadCases.length);
+  });
+
+  it("replaces loading with the model's failure in both panels", async () => {
+    const session = new TestSession(ANALYSED_MODEL);
+    spyOn(session, "getGeometry").and.rejectWith(new Error("Cannot read the model"));
+    const viewDocument = mainModule.createViewDocument({ fallbackData: { graphics: [{}] } });
+    viewer = mainModule.createViewer(session, { viewDocument });
+    const pane = lumine.workspace.getCenter().getActivePane();
+    pane.addItem(viewer);
+    pane.activateItem(viewer);
+    const filter = mainModule.getFilterPanel();
+    const results = mainModule.getResultsPanel();
+    await conditionPromise(() => viewer.modelPresentation.state === "error");
+
+    for (const panel of [filter, results]) {
+      expect(panel.loader.hidden).toBeTrue();
+      expect(panel.empty.hidden).toBeFalse();
+      expect(panel.emptyMessage.textContent).toBe("Cannot read the model");
+    }
+  });
+
   it("follows the model in the centre, and does not let go of it when clicked", async () => {
     const filter = await lumine.workspace.open(FILTER_PANEL_URI);
     await openViewer(ANALYSED_MODEL);
