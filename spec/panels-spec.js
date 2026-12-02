@@ -276,10 +276,14 @@ describe("the Graviss dock panels", () => {
       expect(panel.empty.hidden).toBeTrue();
       expect(panel.body.hidden).toBeTrue();
     }
+    const renderFilter = spyOn(filter, "render").and.callThrough();
+    const renderResults = spyOn(results, "render").and.callThrough();
     loadCases.resolve(ANALYSED_MODEL.loadCases);
     await conditionPromise(() => viewer.modelPresentation.state === "ready");
     expect(filter.loader.hidden).toBeTrue();
     expect(results.loader.hidden).toBeTrue();
+    expect(renderFilter).toHaveBeenCalledTimes(1);
+    expect(renderResults).toHaveBeenCalledTimes(1);
     expect(results.caseList.children.length).toBe(ANALYSED_MODEL.loadCases.length);
   });
 
