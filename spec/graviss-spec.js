@@ -1929,6 +1929,45 @@ describe("graviss", () => {
     expect(item.getPrintRegion()).toEqual(stored);
   });
 
+  it("discards an interrupted modifier drag without changing the saved print region", async () => {
+    const viewer = await lumine.workspace.open(MAIN_EXAMPLE_URI, { searchAllPanes: true });
+    await conditionPromise(() => viewer.renderer != null, "the Three.js scene to initialize");
+    const viewport = viewer.element.querySelector(".graviss-viewport");
+    const overlay = viewer.element.querySelector(".graviss-print-region");
+    viewport.style.width = "800px";
+    viewport.style.height = "400px";
+    viewer.renderer.resize();
+    viewer.writePrintRegionFractions({ x: 0.25, y: 0.25, width: 0.5, height: 0.5 });
+    const saved = viewer.getPrintRegion();
+    expect(saved).not.toBeNull();
+    const write = spyOn(viewer, "writePrintRegionFractions").and.callThrough();
+    const clear = spyOn(viewer, "clearPrintRegion").and.callThrough();
+    const bounds = viewport.getBoundingClientRect();
+    const send = (type, x) =>
+      viewport.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 7,
+          ctrlKey: process.platform !== "darwin",
+          metaKey: process.platform === "darwin",
+          clientX: bounds.left + x,
+          clientY: bounds.top + x,
+        }),
+      );
+    for (const reason of ["pointercancel", "blur"]) {
+      send("pointerdown", 10);
+      send("pointermove", 110);
+      expect(overlay.classList.contains("is-dragging")).toBeTrue();
+      if (reason === "blur") window.dispatchEvent(new FocusEvent("blur"));
+      else send(reason, 110);
+      expect(overlay.classList.contains("is-dragging")).toBeFalse();
+      send("pointerup", 110);
+      expect(write).not.toHaveBeenCalled();
+      expect(clear).not.toHaveBeenCalled();
+      expect(viewer.getPrintRegion()).toEqual(saved);
+    }
+  });
+
   it("keeps every frame gesture behind the command modifier", async () => {
     const item = await lumine.workspace.open(MAIN_EXAMPLE_URI, { searchAllPanes: true });
     await conditionPromise(() => item.renderer != null, "the Three.js scene to initialize");

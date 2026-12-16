@@ -142,6 +142,46 @@ describe("Graviss concrete source lifetimes", () => {
     }
   });
 
+  it("cancels the owned print rectangle on pointer cancellation, capture loss or window blur", async () => {
+    const viewer = await open();
+    const renderer = viewer.renderer;
+    const canvas = renderer.canvasRenderer.domElement;
+    const marquee = viewer.element.querySelector(".graviss-region-marquee");
+    // Synthetic pointer events do not populate Chromium's active pointer table.
+    spyOn(canvas, "setPointerCapture");
+    spyOn(canvas, "releasePointerCapture");
+    const send = (type, pointerId, x) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: x,
+        }),
+      );
+    for (const reason of ["pointercancel", "lostpointercapture", "blur"]) {
+      const complete = jasmine.createSpy("complete");
+      expect(renderer.beginRegionSelection(complete)).toBeTrue();
+      send("pointerdown", 7, 10);
+      send("pointermove", 7, 70);
+      expect(marquee.hidden).toBeFalse();
+      expect(marquee.style.width).toBe("60px");
+      send("pointercancel", 8, 80);
+      send("pointerup", 8, 90);
+      expect(complete).not.toHaveBeenCalled();
+      if (reason === "blur") window.dispatchEvent(new FocusEvent("blur"));
+      else send(reason, 7, 100);
+      send("pointermove", 7, 120);
+      send("pointerup", 7, 140);
+      expect(complete).toHaveBeenCalledOnceWith(null);
+      expect(marquee.hidden).toBeTrue();
+      expect(canvas.classList.contains("is-selecting-region")).toBeFalse();
+      expect(renderer.controls.enabled).toBeTrue();
+      expect(renderer.regionSelection).toBeNull();
+    }
+  });
+
   it("retires the renderer before a region completion callback reenters destroy", async () => {
     const viewer = await open();
     const renderer = viewer.renderer;
