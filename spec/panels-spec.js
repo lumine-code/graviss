@@ -777,14 +777,21 @@ describe("the Graviss dock panels", () => {
     results.caseList.children[0].click();
     await conditionPromise(() => viewer.result != null, "the first case to be read");
 
+    const list = results.caseList;
+    list.style.cssText = "flex:none;min-height:0;height:32px";
+    list.scrollTop = 0;
+    await waitForFrames(
+      () => list.classList.contains("lumine-scrollport") && list.scrollHeight > list.clientHeight,
+    );
     const wheel = new WheelEvent("wheel", {
       bubbles: true,
       cancelable: true,
       deltaY: 120,
     });
-    results.caseList.dispatchEvent(wheel);
+    list.dispatchEvent(wheel);
 
-    expect(wheel.defaultPrevented).toBe(false);
+    expect(wheel.defaultPrevented).toBeTrue();
+    await waitForFrames(() => list.scrollTop > 0);
     expect(results.previewIndex).toBeNull();
     expect(results.previewTimer).toBeNull();
     expect(viewer.getResultsState().loadCaseId).toBe(101);
