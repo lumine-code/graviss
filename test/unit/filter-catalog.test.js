@@ -1,11 +1,13 @@
-const { buildSubjects } = require("../lib/filter-types");
-const { compileStep } = require("../lib/filter-rules");
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
+const { buildSubjects } = require("../../lib/filter-types");
+const { compileStep } = require("../../lib/filter-rules");
 const {
   FilterCatalog,
   buildValueCatalog,
   expressionForValues,
   searchCatalog,
-} = require("../lib/filter-catalog");
+} = require("../../lib/filter-catalog");
 
 describe("the model value catalogue", () => {
   let geometry;
@@ -57,45 +59,57 @@ describe("the model value catalogue", () => {
   }
 
   it("counts distinct elements per real value and includes declared unused values", () => {
-    expect(
+    assert.deepEqual(
       buildValueCatalog(geometry, subject("Group")).map(({ id, title, count }) => ({
         id,
         title,
         count,
       })),
-    ).toEqual([
-      { id: 11, title: "Deck", count: 2 },
-      { id: 12, title: "Piers", count: 2 },
-      { id: 99, title: "Unused", count: 0 },
-    ]);
-    expect(
+      [
+        { id: 11, title: "Deck", count: 2 },
+        { id: 12, title: "Piers", count: 2 },
+        { id: 99, title: "Unused", count: 0 },
+      ],
+    );
+    assert.deepEqual(
       buildValueCatalog(geometry, subject("Group (trusses)")).map(({ id, count }) => ({
         id,
         count,
       })),
-    ).toEqual([
-      { id: 11, count: 1 },
-      { id: 12, count: 1 },
-      { id: 99, count: 0 },
-    ]);
+      [
+        { id: 11, count: 1 },
+        { id: 12, count: 1 },
+        { id: 99, count: 0 },
+      ],
+    );
   });
 
   it("lists undeclared values held in the model without inventing element numbers", () => {
     const unlisted = { ...subject("Group"), values: [] };
-    expect(buildValueCatalog(geometry, unlisted).map(({ id }) => id)).toEqual([11, 12]);
-    expect(buildValueCatalog(geometry, subject("Number"))).toEqual([]);
-    expect(buildValueCatalog(geometry, subject("Kind")).map(({ count }) => count)).toEqual([
-      1, 1, 2,
-    ]);
+    assert.deepEqual(
+      buildValueCatalog(geometry, unlisted).map(({ id }) => id),
+      [11, 12],
+    );
+    assert.deepEqual(buildValueCatalog(geometry, subject("Number")), []);
+    assert.deepEqual(
+      buildValueCatalog(geometry, subject("Kind")).map(({ count }) => count),
+      [1, 1, 2],
+    );
   });
 
   it("searches IDs and titles without changing source entries", () => {
     const entries = buildValueCatalog(geometry, subject("Group"));
-    expect(searchCatalog(entries, "DECK").map(({ id }) => id)).toEqual([11]);
-    expect(searchCatalog(entries, "12").map(({ id }) => id)).toEqual([12]);
-    expect(searchCatalog(entries, "missing")).toEqual([]);
-    expect(searchCatalog(entries, " ")).toBe(entries);
-    expect(entries.length).toBe(3);
+    assert.deepEqual(
+      searchCatalog(entries, "DECK").map(({ id }) => id),
+      [11],
+    );
+    assert.deepEqual(
+      searchCatalog(entries, "12").map(({ id }) => id),
+      [12],
+    );
+    assert.deepEqual(searchCatalog(entries, "missing"), []);
+    assert.equal(searchCatalog(entries, " "), entries);
+    assert.equal(entries.length, 3);
   });
 
   it("serializes named picks as exact IDs, including separators, quotes and patterns", () => {
@@ -104,32 +118,34 @@ describe("the model value catalogue", () => {
     for (const entry of entries) {
       const step = compileStep({ sign: "+", text: expressionForValues([entry], named) }, named);
       for (const candidate of entries) {
-        expect(step.select({ kind: "beam", filterValues: { named: candidate.id } })).toBe(
+        assert.equal(
+          step.select({ kind: "beam", filterValues: { named: candidate.id } }),
           candidate.id === entry.id,
         );
       }
     }
-    expect(
+    assert.equal(
       expressionForValues(
         entries.filter(({ id }) => ["A B", "A,B"].includes(id)),
         named,
       ),
-    ).toBe('"A B", "A,B"');
+      '"A B", "A,B"',
+    );
   });
 
   it("caches by model and subject identity while allowing a new model vocabulary", () => {
     const catalog = new FilterCatalog();
     const first = catalog.get(geometry, subjects, subject("Group"));
-    expect(catalog.get(geometry, subjects, subject("Group"))).toBe(first);
-    expect(catalog.get({ ...geometry }, subjects, subject("Group"))).not.toBe(first);
+    assert.equal(catalog.get(geometry, subjects, subject("Group")), first);
+    assert.notEqual(catalog.get({ ...geometry }, subjects, subject("Group")), first);
     const before = catalog.get(geometry, subjects, subject("Group"));
-    expect(catalog.get(geometry, [...subjects], subject("Group"))).not.toBe(before);
+    assert.notEqual(catalog.get(geometry, [...subjects], subject("Group")), before);
   });
 
   it("refuses catalogue values the existing numeric expression cannot represent", () => {
     const numeric = { ...subject("Group"), values: [{ id: 1.5, title: "Fraction" }] };
     const entry = buildValueCatalog({ elements: [] }, numeric)[0];
-    expect(entry.selectable).toBe(false);
-    expect(entry.error).toContain("not a number, a range");
+    assert.equal(entry.selectable, false);
+    assert.ok(entry.error.includes("not a number, a range"));
   });
 });
