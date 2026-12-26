@@ -123,7 +123,7 @@ describe("GravissViewDocument", () => {
     // What is read is whole: everything the file did not say, worked out.
     assert.partialDeepStrictEqual(document.getData(), { format: "graviss-view", version: 1 });
     assert.equal(document.getData().graphics.length, 1);
-    assert.ok(document.getData().activeGraphic === 0);
+    assert.equal(document.getData().activeGraphic, 0);
     // A title is a name someone chose. A document made up for a blank file has
     // nobody to have chosen one, and the file's own name is not data.
     assert.equal("title" in document.getData(), false);
@@ -197,7 +197,7 @@ describe("GravissViewDocument", () => {
     assert.equal(document.getData().activeGraphic, 1);
     assert.equal(document.getData().graphics[0].appearance, "cloud");
     assert.equal(document.undo(), true);
-    assert.ok(document.getData().activeGraphic === 0);
+    assert.equal(document.getData().activeGraphic, 0);
     assert.equal(document.getFileState(), "unmodified");
     assert.equal(document.undo(), false);
 
@@ -360,7 +360,7 @@ describe("GravissViewDocument", () => {
     const duplicate = clone(EXAMPLES[0].viewDocument);
     duplicate.graphics[1].id = duplicate.graphics[0].id;
     duplicate.activeGraphic = duplicate.graphics[0].id;
-    assert.ok(normalizeViewDocument(duplicate).activeGraphic === 0);
+    assert.equal(normalizeViewDocument(duplicate).activeGraphic, 0);
 
     // An alias names a graphic without counting; a position names it without
     // naming it. Neither can be out of range once read.
@@ -372,9 +372,9 @@ describe("GravissViewDocument", () => {
     const positions = { graphics: [{}, {}, {}] };
     assert.equal(normalizeViewDocument({ ...positions, activeGraphic: 2 }).activeGraphic, 2);
     assert.equal(normalizeViewDocument({ ...positions, activeGraphic: 9 }).activeGraphic, 2);
-    assert.ok(normalizeViewDocument({ ...positions, activeGraphic: -3 }).activeGraphic === 0);
-    assert.ok(normalizeViewDocument({ ...positions, activeGraphic: "nobody" }).activeGraphic === 0);
-    assert.ok(normalizeViewDocument({ ...positions, activeGraphic: 1.5 }).activeGraphic === 0);
+    assert.equal(normalizeViewDocument({ ...positions, activeGraphic: -3 }).activeGraphic, 0);
+    assert.equal(normalizeViewDocument({ ...positions, activeGraphic: "nobody" }).activeGraphic, 0);
+    assert.equal(normalizeViewDocument({ ...positions, activeGraphic: 1.5 }).activeGraphic, 0);
 
     // A value that cannot be read is replaced by what leaving it out would have
     // meant, rather than refusing to draw the model over it.

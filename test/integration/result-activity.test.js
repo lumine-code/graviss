@@ -144,9 +144,9 @@ describe("Graviss load-case element activity", () => {
     );
     expectedShell(0);
     assert.ok(connectorLength("spring", 0) > 0);
-    assert.ok(connectorLength("spring", 1) === 0);
+    assert.equal(connectorLength("spring", 1), 0);
     assert.ok(connectorLength("coupling", 0) > 0);
-    assert.ok(connectorLength("coupling", 1) === 0);
+    assert.equal(connectorLength("coupling", 1), 0);
     assert.equal(model.localAxes.geometry.drawRange.count, activeA.length * 6);
     assert.equal(model.nodeMesh.count, 5);
     assert.deepEqual(
@@ -186,7 +186,7 @@ describe("Graviss load-case element activity", () => {
     assert.equal(model.nodeMesh.count, 9);
     assert.equal(model.supportMesh.count, 3);
     assert.deepEqual(model.shellState.activeElementIndices, [0, 1]);
-    assert.ok(model.elementCounts().get("spring").shown === 0);
+    assert.equal(model.elementCounts().get("spring").shown, 0);
     model.setElementFilter(null);
     assert.equal(model.elementCounts().get("spring").shown, 2);
   });
@@ -211,10 +211,10 @@ describe("Graviss load-case element activity", () => {
         model.memberInstances.every((placement) => placement.drawn === 0),
         true,
       );
-      assert.ok(model.shellState.geometry.drawRange.count === 0);
-      assert.ok(model.shellState.edgeGeometry.instanceCount === 0);
-      assert.ok(model.meshes.shells.userData.gravissZoomProxy.geometry.drawRange.count === 0);
-      assert.ok(model.localAxes.geometry.drawRange.count === 0);
+      assert.equal(model.shellState.geometry.drawRange.count, 0);
+      assert.equal(model.shellState.edgeGeometry.instanceCount, 0);
+      assert.equal(model.meshes.shells.userData.gravissZoomProxy.geometry.drawRange.count, 0);
+      assert.equal(model.localAxes.geometry.drawRange.count, 0);
       assert.equal(model.nodeMesh.count, 1);
       assert.equal(model.supportMesh.count, 1);
     }

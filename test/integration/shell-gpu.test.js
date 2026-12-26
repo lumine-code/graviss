@@ -177,7 +177,7 @@ describe("shell GPU deformation", () => {
       maximumError(backend.readNormals(), renderer.shellState.normalValues, renderer) < 3e-4,
       `${context}: normals`,
     );
-    assert.ok(renderer.canvasRenderer.getContext().getError() === 0);
+    assert.equal(renderer.canvasRenderer.getContext().getError(), 0);
   }
 
   afterEach(() => disposeFixture());
@@ -235,7 +235,7 @@ describe("shell GPU deformation", () => {
             // Compile and draw both final materials too. The atlas must work
             // through StandardMaterial lighting and LineMaterial screen width.
             renderer.paintFrame();
-            assert.ok(renderer.canvasRenderer.getContext().getError() === 0);
+            assert.equal(renderer.canvasRenderer.getContext().getError(), 0);
             disposeFixture();
           }
         }
@@ -306,7 +306,7 @@ describe("shell GPU deformation", () => {
     for (const buffer of custom) assert.equal(deleted.has(buffer), true);
     const cpu = renderMask(renderer, 256, 192);
     assert.ok(cpu.reduce((sum, pixel) => sum + pixel, 0) > 1000);
-    assert.ok(context.getError() === 0);
+    assert.equal(context.getError(), 0);
   });
 
   it("does not scan mirrored vertices for render sorting after their bounds were invalidated", async (t) => {
@@ -449,8 +449,8 @@ describe("shell GPU deformation", () => {
           const cpu = renderMask(renderer, width, height);
           const context = `${interpolation}, filtered ${filtered}`;
           assert.ok(cpu.reduce((sum, pixel) => sum + pixel, 0) > 1000, context);
-          assert.ok(outsidePixelBand(cpu, gpu, width, height) === 0, context);
-          assert.ok(outsidePixelBand(gpu, cpu, width, height) === 0, context);
+          assert.equal(outsidePixelBand(cpu, gpu, width, height), 0, context);
+          assert.equal(outsidePixelBand(gpu, cpu, width, height), 0, context);
           disposeFixture();
         }
       }

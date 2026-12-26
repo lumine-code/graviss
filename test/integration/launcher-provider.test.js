@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -95,7 +94,7 @@ describe("Graviss launcher provider", () => {
     const saveAs = t.mock.method(pane, "saveItemAs", (current) => current.saveAs(filePath));
 
     await item.save();
-    assert.ok(saveAs.mock.calls.some((call) => isDeepStrictEqual(call.arguments, [item])));
+    globalThis.assertCalledWith(saveAs, item);
     assert.equal(item.getPath(), filePath);
     assert.equal(item.getURI(), filePath);
     assert.equal(item.getTitle(), "analysis.grv");
@@ -218,16 +217,10 @@ describe("Graviss launcher provider", () => {
     try {
       const emptySession = item.session;
       assert.equal(await main.openModelSource(item), true);
-      assert.ok(
-        createSession.mock.calls.some((call) =>
-          isDeepStrictEqual(call.arguments, [
-            {
-              viewDocument: item.viewDocument,
-              filePath: null,
-            },
-          ]),
-        ),
-      );
+      globalThis.assertCalledWith(createSession, {
+        viewDocument: item.viewDocument,
+        filePath: null,
+      });
       assert.deepEqual(item.viewDocument.getStoredData(), { source: sourcePath });
       assert.equal(item.session, session);
       assert.equal(emptySession.disposed, true);
@@ -279,17 +272,14 @@ describe("Graviss launcher provider", () => {
       });
       assert.equal(workspace.getWindowForElement(item.element), extra);
       assert.equal(await main.openModelSource(item), false);
-      assert.deepEqual(
-        extraDialog.mock.calls.map((call) => call.arguments),
+      assert.deepEqual(globalThis.callArgs(extraDialog), [
         [
-          [
-            {
-              title: "Open FEM Model Source",
-              properties: ["openFile"],
-            },
-          ],
+          {
+            title: "Open FEM Model Source",
+            properties: ["openFile"],
+          },
         ],
-      );
+      ]);
       assert.equal(mainDialog.mock.callCount(), 0);
       assert.deepEqual(item.viewDocument.getStoredData(), {});
     } finally {

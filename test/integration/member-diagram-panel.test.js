@@ -369,6 +369,6 @@ describe("the Results panel's source-defined member diagrams", () => {
     assert.equal(panel.forceStationQuantity.textContent, "Mz [kN·m]");
     viewer.renderer.setSelected(null);
     assert.equal(panel.forceSelected.hidden, true);
-    assert.ok(panel.forceStations.children.length === 0);
+    assert.equal(panel.forceStations.children.length, 0);
   });
 });

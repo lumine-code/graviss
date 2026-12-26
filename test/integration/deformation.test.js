@@ -152,14 +152,14 @@ describe("Deformation", () => {
     const into = new Float32Array(3);
     const moved = deformation().setResult(null);
     assert.equal(moved.active, false);
-    assert.ok(moved.factor === 0);
+    assert.equal(moved.factor, 0);
     assert.deepEqual(Array.from(moved.apply(rest, into)), [1, 2, 3]);
   });
 
   it("measures a field that did not say how far it went", () => {
     assert.ok(isCloseTo(extentOf(fieldOf([3, 4, 0, 0, 0, 0, 0, 0, 0])), 5, 6));
     assert.equal(extentOf({ ...fieldOf([1, 1, 1]), extent: 0.5 }), 0.5);
-    assert.ok(extentOf(null) === 0);
+    assert.equal(extentOf(null), 0);
   });
 });
 
@@ -219,7 +219,7 @@ describe("scrubbing the deformation", () => {
   it("retains the return-to-zero endpoint and bounds values outside the slider", () => {
     assert.equal(positionForPhase("thereAndBack", 0, 0.9), 1);
     assert.equal(positionForPhase("pingPong", 0, 0.9), 1);
-    assert.ok(positionForPhase("thereAndBack", -100, 0.1) === 0);
+    assert.equal(positionForPhase("thereAndBack", -100, 0.1), 0);
     assert.equal(positionForPhase("pingPong", -100, 0.1), 0.75);
     assert.equal(positionForPhase("thereAndBack", 100, 0.9), 0.5);
     assert.equal(positionForPhase("pingPong", 100, 0.9), 0.25);
@@ -321,7 +321,7 @@ describe("Animation", () => {
     animation.reset();
     assert.ok(isCloseTo(animation.position, 0.25, 9));
     animation.advance(at(800));
-    assert.ok(animation.position === 0);
+    assert.equal(animation.position, 0);
   });
 
   it("freezes the presented frame on stop and resumes from it without an immediate frame", () => {
@@ -361,11 +361,11 @@ describe("Animation", () => {
   it("clamps seek endpoints while ignoring invalid positions", () => {
     const { animation, frames } = driver();
     animation.seek(-2);
-    assert.ok(animation.position === 0);
-    assert.ok(frames.at(-1) === 0);
+    assert.equal(animation.position, 0);
+    assert.equal(frames.at(-1), 0);
     animation.seek(4);
     assert.equal(animation.position, 1);
-    assert.ok(frames.at(-1) === 0);
+    assert.equal(frames.at(-1), 0);
     for (const invalid of [Number.NaN, Infinity, -Infinity, "0.5", null]) {
       animation.seek(invalid);
       assert.equal(animation.position, 1);
@@ -383,8 +383,8 @@ describe("Animation", () => {
     assert.equal(animation.position, 1);
     assert.deepEqual(frames, [0]);
     animation.advance(at(250));
-    assert.ok(animation.position === 0);
-    assert.ok(frames.at(-1) === 0);
+    assert.equal(animation.position, 0);
+    assert.equal(frames.at(-1), 0);
     animation.advance(at(500));
     assert.ok(isCloseTo(animation.position, 0.25, 9));
     assert.equal(frames.at(-1), 1);

@@ -1,6 +1,5 @@
 const { describe, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const { ViewportVisibility } = require("../../lib/viewport-visibility");
 
 function createFixture(t, { connected = true, width = 800, height = 500, hidden = false } = {}) {
@@ -75,16 +74,8 @@ describe("Graviss viewport visibility", () => {
       assert.equal(current.monitor.visible, expected);
       assert.equal(current.onDidChange.mock.callCount(), 0);
       assert.equal(current.onResize.mock.callCount(), 0);
-      assert.ok(
-        current.intersectionObserver.observe.mock.calls.some((call) =>
-          isDeepStrictEqual(call.arguments, [current.host]),
-        ),
-      );
-      assert.ok(
-        current.resizeObserver.observe.mock.calls.some((call) =>
-          isDeepStrictEqual(call.arguments, [current.host]),
-        ),
-      );
+      globalThis.assertCalledWith(current.intersectionObserver.observe, current.host);
+      globalThis.assertCalledWith(current.resizeObserver.observe, current.host);
       current.monitor.dispose();
     }
   });
@@ -99,10 +90,7 @@ describe("Graviss viewport visibility", () => {
     fixture.intersect(true);
     fixture.intersect(true);
     assert.equal(fixture.monitor.visible, true);
-    assert.deepEqual(
-      fixture.onDidChange.mock.calls.map((call) => call.arguments),
-      [[false], [true]],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onDidChange), [[false], [true]]);
   });
 
   it("gates intersections on document visibility and resumes when the document returns", (t) => {
@@ -116,10 +104,7 @@ describe("Graviss viewport visibility", () => {
     fixture.setDocumentHidden(true);
     fixture.setDocumentHidden(false);
     assert.equal(fixture.monitor.visible, false);
-    assert.deepEqual(
-      fixture.onDidChange.mock.calls.map((call) => call.arguments),
-      [[false], [true], [false]],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onDidChange), [[false], [true], [false]]);
   });
 
   it("suspends a zero-sized viewport and resumes after a resize recovery", (t) => {
@@ -132,17 +117,11 @@ describe("Graviss viewport visibility", () => {
     fixture.resize();
     fixture.resize();
     assert.equal(fixture.monitor.visible, true);
-    assert.deepEqual(
-      fixture.onDidChange.mock.calls.map((call) => call.arguments),
-      [[false], [true]],
-    );
-    assert.deepEqual(
-      fixture.onResize.mock.calls.map((call) => call.arguments),
-      [
-        [0, 500],
-        [640, 480],
-      ],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onDidChange), [[false], [true]]);
+    assert.deepEqual(globalThis.callArgs(fixture.onResize), [
+      [0, 500],
+      [640, 480],
+    ]);
   });
 
   it("does not mistake an off-screen resize for an intersection recovery", (t) => {
@@ -151,9 +130,7 @@ describe("Graviss viewport visibility", () => {
     fixture.host.clientWidth = 900;
     fixture.resize();
     assert.equal(fixture.monitor.visible, false);
-    assert.ok(
-      fixture.onResize.mock.calls.some((call) => isDeepStrictEqual(call.arguments, [900, 500])),
-    );
+    globalThis.assertCalledWith(fixture.onResize, 900, 500);
     fixture.intersect(true);
     assert.equal(fixture.monitor.visible, true);
   });
@@ -168,10 +145,7 @@ describe("Graviss viewport visibility", () => {
     assert.equal(fixture.monitor.refresh(), false);
     fixture.host.clientHeight = 300;
     assert.equal(fixture.monitor.refresh(), true);
-    assert.deepEqual(
-      fixture.onDidChange.mock.calls.map((call) => call.arguments),
-      [[false], [true], [false], [true]],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onDidChange), [[false], [true], [false], [true]]);
     assert.equal(fixture.onResize.mock.callCount(), 0);
   });
 
@@ -191,10 +165,7 @@ describe("Graviss viewport visibility", () => {
     assert.equal(fixture.onResize.mock.callCount(), 0);
     fixture.resize();
     fixture.resize();
-    assert.deepEqual(
-      fixture.onResize.mock.calls.map((call) => call.arguments),
-      [[640, 480]],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onResize), [[640, 480]]);
   });
 
   it("works without observers and uses the host's owner document by default", (t) => {
@@ -231,10 +202,10 @@ describe("Graviss viewport visibility", () => {
     assert.equal(fixture.onResize.mock.callCount(), 0);
     assert.equal(fixture.intersectionObserver.disconnect.mock.callCount(), 1);
     assert.equal(fixture.resizeObserver.disconnect.mock.callCount(), 1);
-    assert.ok(
-      fixture.ownerDocument.removeEventListener.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, ["visibilitychange", visibilityChange]),
-      ),
+    globalThis.assertCalledWith(
+      fixture.ownerDocument.removeEventListener,
+      "visibilitychange",
+      visibilityChange,
     );
   });
 
@@ -243,10 +214,7 @@ describe("Graviss viewport visibility", () => {
     fixture.onDidChange.mock.mockImplementation(() => fixture.monitor.dispose());
     fixture.host.clientWidth = 0;
     fixture.resize();
-    assert.deepEqual(
-      fixture.onDidChange.mock.calls.map((call) => call.arguments),
-      [[false]],
-    );
+    assert.deepEqual(globalThis.callArgs(fixture.onDidChange), [[false]]);
     assert.equal(fixture.onResize.mock.callCount(), 0);
   });
 });

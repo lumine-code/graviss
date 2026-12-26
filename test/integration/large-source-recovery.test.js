@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const { TextBuffer } = require("lumine");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -185,11 +184,7 @@ describe("large Graviss raw-source recovery", () => {
     t.mock.method(lumine.workspace, "open", async () => rawStub);
     t.mock.method(lumine.notifications, "addWarning", () => {});
     assert.equal(await main.openFileViewer(filePath), raw);
-    assert.ok(
-      lumine.workspace.open.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, [filePath, { opener: "text-editor" }]),
-      ),
-    );
+    globalThis.assertCalledWith(lumine.workspace.open, filePath, { opener: "text-editor" });
   });
 
   it("checks boxed metadata strings before enumerating their character properties", (t) => {

@@ -120,7 +120,7 @@ describe("the Filter overview", () => {
     assert.deepEqual(viewer.activeGraphic.filter.rules, [
       { sign: "+", type: "group:all|opaque", text: "1, 2" },
     ]);
-    assert.ok(panel.selectedValues.size === 0);
+    assert.equal(panel.selectedValues.size, 0);
     assert.equal(panel.catalogButtons[0].disabled, true);
   });
 
@@ -153,7 +153,7 @@ describe("the Filter overview", () => {
     chooseDimension("Number (trusses)");
     assert.equal(panel.catalogList.hidden, true);
     assert.equal(panel.catalogNumber.hidden, false);
-    assert.ok(panel.catalogRows.size === 0);
+    assert.equal(panel.catalogRows.size, 0);
     type(panel.catalogNumber, " , , ");
     assert.equal(panel.catalogButtons[0].disabled, true);
     assert.equal(panel.appendCatalogRule("+"), null);
@@ -269,7 +269,7 @@ describe("the Filter overview", () => {
     assert.equal(panel.rows.get("shared"), row);
     assert.equal(row.field.value, "1");
     assert.equal(row.error.hidden, true);
-    assert.ok(panel.selectedValues.size === 0);
+    assert.equal(panel.selectedValues.size, 0);
     assert.equal(panel.catalogButtons[0].disabled, true);
     assert.equal(panel.dragging, null);
     assert.equal(panel.catalogSearch.value, "Deck");

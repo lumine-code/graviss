@@ -130,7 +130,7 @@ describe("the Results panel case browser and precise controls", () => {
     input(panel.caseSearch, "load");
     const read = t.mock.method(viewer.session, "getResult");
     lumine.commands.dispatch(panel.caseList, "core:move-down");
-    assert.ok(panel.previewIndex === 0);
+    assert.equal(panel.previewIndex, 0);
     assert.equal(read.mock.callCount(), 0);
     assert.equal(panel.caseList.children[0].classList.contains("graviss-case-preview"), true);
     await conditionPromise(() => viewer.result?.loadCaseId === 102, "the stopped preview to load");
@@ -180,7 +180,7 @@ describe("the Results panel case browser and precise controls", () => {
     const read = t.mock.method(viewer.session, "getResult");
     input(panel.caseSearch, "load");
     panel.previewBy(1);
-    assert.ok(panel.previewIndex === 0);
+    assert.equal(panel.previewIndex, 0);
     assert.equal(read.mock.callCount(), 0);
     viewer.activateGraphic(1);
     assert.equal(panel.previewIndex, null);
@@ -191,7 +191,7 @@ describe("the Results panel case browser and precise controls", () => {
     assert.equal(viewer.getResultsState().loadCaseId, 901);
     assert.equal(viewer.activeGraphic.results.loadCaseId, 901);
     assert.deepEqual(
-      read.mock.calls.map((call) => call.arguments).map(([request]) => request.loadCaseId),
+      globalThis.callArgs(read).map(([request]) => request.loadCaseId),
       [901],
     );
   });
@@ -271,7 +271,7 @@ describe("the Results panel case browser and precise controls", () => {
     input(panel.scaleInput, "");
     assert.equal(viewer.getResultsState().scale, 12.375);
     input(panel.scaleInput, "0");
-    assert.ok(viewer.renderer.getDeformation().scale === 0);
+    assert.equal(viewer.renderer.getDeformation().scale, 0);
     assert.equal(panel.scaleError.hidden, true);
     panel.scaleAuto.click();
     assert.equal(viewer.getResultsState().scale, "auto");
@@ -372,7 +372,7 @@ describe("the Results panel case browser and precise controls", () => {
     panel.caseSearch.focus();
     viewer.setDeformationScale(0);
     wheel(panel.scaleInput, 100, true);
-    assert.ok(viewer.getResultsState().scale === 0);
+    assert.equal(viewer.getResultsState().scale, 0);
     viewer.setAnimationPeriod(250);
     wheel(panel.periodInput, 100, true);
     assert.equal(viewer.getResultsState().period, 250);
@@ -456,7 +456,7 @@ describe("the Results panel case browser and precise controls", () => {
     assert.equal(panel.legend.hidden, false);
     assert.equal(panel.legend.querySelector(".graviss-legend-max").textContent, "10.0 mm");
     input(panel.caseSearch, "no such case");
-    assert.ok(panel.caseList.children.length === 0);
+    assert.equal(panel.caseList.children.length, 0);
     panel.systemButton.click();
     assert.equal(viewer.result, null);
     assert.equal(viewer.getResultsState().loadCaseId, null);

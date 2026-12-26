@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 
 const isCloseTo = require("../support/is-close-to");
 const { CompositeDisposable, Emitter } = require("lumine");
@@ -149,10 +148,10 @@ describe("Graviss animation view state", () => {
     assert.equal(viewDocument.getStoredData().graphics[0].results.cyclePosition, 0.75);
     viewer.setAnimationPosition(4);
     assert.equal(viewer.getAnimationPosition(), 1);
-    assert.ok(renderer.getDeformation().phase === 0);
+    assert.equal(renderer.getDeformation().phase, 0);
     assert.equal(viewDocument.getStoredData().graphics[0].results.cyclePosition, 1);
     viewer.setAnimationPosition(-1);
-    assert.ok(viewer.getAnimationPosition() === 0);
+    assert.equal(viewer.getAnimationPosition(), 0);
     const saved = viewDocument.serialize().data;
     viewer.setAnimationPosition(Number.NaN);
     assert.deepEqual(viewDocument.serialize().data, saved);
@@ -200,11 +199,7 @@ describe("Graviss animation view state", () => {
     assert.ok(isCloseTo(renderer.getDeformation().factor, phase * 10, 9));
     assert.ok(isCloseTo(viewer.getAnimationPosition(), 0.35, 9));
     assert.ok(isCloseTo(animation.fractionAt(150), 0.4, 9));
-    assert.ok(
-      renderer.setColorByDisplacement.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, [true]),
-      ),
-    );
+    globalThis.assertCalledWith(renderer.setColorByDisplacement, true);
     animation.advance(at(350));
     assert.ok(isCloseTo(viewer.getAnimationPosition(), 0.5, 9));
     assert.equal(renderer.getDeformation().phase, 1);
@@ -295,8 +290,8 @@ describe("Graviss animation view state", () => {
     assert.deepEqual(frames, [-1]);
     assert.deepEqual(viewDocument.serialize().data, original);
     animation.advance(at(250));
-    assert.ok(viewer.getAnimationPosition() === 0);
-    assert.ok(renderer.getDeformation().phase === 0);
+    assert.equal(viewer.getAnimationPosition(), 0);
+    assert.equal(renderer.getDeformation().phase, 0);
   });
 
   it("restores saved playback after System cleared an existing deformation engine", async (t) => {
@@ -382,8 +377,8 @@ describe("Graviss animation view state", () => {
     for (const index of [0, 1]) {
       viewer.activeGraphicIndex = index;
       await viewer.applyGraphicResults(viewer.activeGraphic.results);
-      assert.ok(viewer.getAnimationPosition() === 0);
-      assert.ok(renderer.getDeformation().phase === 0);
+      assert.equal(viewer.getAnimationPosition(), 0);
+      assert.equal(renderer.getDeformation().phase, 0);
       assert.equal(animation.running, true);
     }
     assert.deepEqual(viewDocument.serialize().data, original);
@@ -403,10 +398,7 @@ describe("Graviss animation view state", () => {
     const saved = viewDocument.serialize().data;
     animation.advance(at(250));
     animation.advance(at(500));
-    assert.deepEqual(
-      changed.mock.calls.map((call) => call.arguments),
-      [[0.5], [0.75]],
-    );
+    assert.deepEqual(globalThis.callArgs(changed), [[0.5], [0.75]]);
     assert.equal(viewer.recordResultsState.mock.callCount(), 0);
     assert.equal(update.mock.callCount(), 0);
     assert.equal(viewDocument.getSourceBuffer().getText(), text);
@@ -424,7 +416,7 @@ describe("Graviss animation view state", () => {
     assert.equal(viewer.resultsState.cyclePosition, null);
     assert.equal(viewer.resultsState.playing, false);
     assert.equal(animation.running, false);
-    assert.ok(renderer.getDeformation().phase === 0);
+    assert.equal(renderer.getDeformation().phase, 0);
     assert.equal(viewDocument.getStoredData().graphics[0].results, undefined);
     const saved = viewDocument.serialize().data;
     viewer.setAnimationPosition(0.5);

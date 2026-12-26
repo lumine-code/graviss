@@ -231,12 +231,12 @@ describe("Graviss GPU shell integration", () => {
     assert.equal(context.getError(), context.NO_ERROR);
     gpu.setSectionRendering(false);
     const intermediate = gpu.shellGpu;
-    assert.ok(intermediate.stats.frames === 0);
-    assert.ok(created.length === 0);
+    assert.equal(intermediate.stats.frames, 0);
+    assert.equal(created.length, 0);
     const released = deleted.length;
     gpu.setSectionRendering(true);
     assert.equal(intermediate.disposed, true);
-    assert.ok(created.length === 0);
+    assert.equal(created.length, 0);
     assert.equal(deleted.length, released);
     assert.equal(context.getError(), context.NO_ERROR);
     gpu.ensureGpuShellFrame();

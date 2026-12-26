@@ -94,7 +94,7 @@ describe("Graviss navigation headers", () => {
 
     assert.equal(viewDocument.undo(), true);
     assert.deepEqual(publications, [expected(["First", "Second"], 0)]);
-    assert.ok(viewer.activeGraphicIndex === 0);
+    assert.equal(viewer.activeGraphicIndex, 0);
 
     assert.equal(viewDocument.redo(), true);
     assert.deepEqual(publications, [

@@ -438,8 +438,8 @@ describe("the Graviss dock panels", () => {
       assert.equal(panel.empty.hidden, false);
       assert.equal(panel.empty.textContent, "The active item is not supported.");
     }
-    assert.ok(results.caseList.children.length === 0);
-    assert.ok(filter.rows.size === 0);
+    assert.equal(results.caseList.children.length, 0);
+    assert.equal(filter.rows.size, 0);
 
     // Returning to the model repopulates the same panel instances rather than
     // leaving them detached after the unsupported item.
@@ -561,7 +561,7 @@ describe("the Graviss dock panels", () => {
 
     // The x takes the rule out, and an empty list takes the key out of the file.
     first.remove.click();
-    assert.ok(filter.list.querySelectorAll(".graviss-rule-row").length === 0);
+    assert.equal(filter.list.querySelectorAll(".graviss-rule-row").length, 0);
     assert.equal("filter" in viewer.activeGraphic, false);
     assert.equal(filter.total.textContent, "2 of 2 elements");
   });
@@ -775,7 +775,7 @@ describe("the Graviss dock panels", () => {
     // thousands of records and a list being stepped through would queue one a
     // row.
     results.previewBy(1);
-    assert.ok(results.previewIndex === 0);
+    assert.equal(results.previewIndex, 0);
     assert.equal(session.lastResultRequest, undefined);
     results.previewBy(1);
     assert.equal(results.previewIndex, 1);
@@ -1081,7 +1081,7 @@ describe("the results panel's own arithmetic", () => {
     }
     // Zero is not on the slider at all - it is a preset - so it clamps to the
     // bottom rather than pretending to be reachable.
-    assert.ok(sliderForScale(0) === 0);
+    assert.equal(sliderForScale(0), 0);
     assert.ok(isCloseTo(scaleForSlider(0), 0.01, 9));
   });
 

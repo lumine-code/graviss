@@ -30,7 +30,7 @@ describe("Graviss CSS theme colors", () => {
       new THREE.Color().setStyle(resolveThemeColor(host, source, "#fff")).getHex(),
       0x0d2238,
     );
-    assert.ok(host.children.length === 0);
+    assert.equal(host.children.length, 0);
   });
 
   it("uses safe opaque fallbacks for invalid or detached CSS colors", () => {

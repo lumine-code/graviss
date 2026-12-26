@@ -163,7 +163,7 @@ describe("Graviss member-diagram result rendering", () => {
       min: null,
       max: null,
     });
-    assert.ok(model.memberDiagram.pickables.length === 0);
+    assert.equal(model.memberDiagram.pickables.length, 0);
     model.setElementFilter(null);
     model.setVisibility("members", false);
     assert.equal(model.getMemberDiagramSummary().empty, true);
@@ -219,7 +219,7 @@ describe("Graviss member-diagram result rendering", () => {
     assert.equal(corners, model.getMemberDiagramSummary().labelsShown * 4);
     model.setMemberDiagramOptions({ labels: false });
     assert.ok(dispose.mock.callCount() > 0);
-    assert.ok(model.memberDiagram.labels.length === 0);
+    assert.equal(model.memberDiagram.labels.length, 0);
   });
 
   it("culls overlapping labels by selection priority without rebuilding textures or fitting feedback", (t) => {

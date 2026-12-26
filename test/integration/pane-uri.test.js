@@ -36,10 +36,7 @@ describe("Graviss pane identity", () => {
     });
 
     view.viewDocument.setPath(newURI);
-    assert.deepEqual(
-      changed.mock.calls.map((call) => call.arguments),
-      [[{ oldURI, newURI }]],
-    );
+    assert.deepEqual(globalThis.callArgs(changed), [[{ oldURI, newURI }]]);
     assert.deepEqual(snapshots[0], [view, split]);
     assert.equal(workspace.getPaneItemForURI(oldURI), undefined);
     assert.equal(workspace.getPaneItemForURI(oldSplitURI), undefined);

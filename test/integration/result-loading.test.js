@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const { memberComponents } = require("../support/member-components");
 const { CompositeDisposable, Emitter } = require("lumine");
 const { Animation } = require("../../lib/animation");
@@ -122,10 +121,9 @@ describe("Graviss result loading", () => {
     const latest = viewer.selectLoadCase(3);
     assert.deepEqual(await first, null);
     assert.deepEqual(await skipped, null);
-    assert.deepEqual(
-      viewer.session.getResult.mock.calls.map((call) => call.arguments),
-      [[{ loadCaseId: 1, kind: "displacement" }]],
-    );
+    assert.deepEqual(globalThis.callArgs(viewer.session.getResult), [
+      [{ loadCaseId: 1, kind: "displacement" }],
+    ]);
     const validateOld = t.mock.fn(() => {
       throw new Error("obsolete field");
     });
@@ -150,10 +148,7 @@ describe("Graviss result loading", () => {
     assert.equal(metrics.maximum, 1);
     assert.equal(viewer.result, result);
     assert.equal(viewer.resultsState.loadCaseId, 3);
-    assert.deepEqual(
-      renderer.setResult.mock.calls.map((call) => call.arguments),
-      [[result]],
-    );
+    assert.deepEqual(globalThis.callArgs(renderer.setResult), [[result]]);
     assert.equal(viewer.recordResultsState.mock.callCount(), 1);
     assert.equal(changed.mock.callCount(), 4);
     assert.deepEqual(viewer.getResultLoadState(), {
@@ -190,10 +185,9 @@ describe("Graviss result loading", () => {
     assert.equal(viewer.resultsState.kind, "memberDiagram");
     assert.equal(viewer.resultsState.component, "My");
     assert.equal(viewer.resultsState.playing, false);
-    assert.deepEqual(
-      renderer.setResult.mock.calls.map((call) => call.arguments),
-      [[field, viewer.memberDiagramOptions()]],
-    );
+    assert.deepEqual(globalThis.callArgs(renderer.setResult), [
+      [field, viewer.memberDiagramOptions()],
+    ]);
   });
 
   it("keeps the prior field on force failure and retries the failed quantity", async () => {
@@ -490,14 +484,8 @@ describe("Graviss result loading", () => {
     viewer.onDidChangeResults(changed);
     reads.get(3).resolve(resultFor(3));
     await latest;
-    assert.ok(
-      renderer.setDeformationScale.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, [10]),
-      ),
-    );
-    assert.ok(
-      animation.setPeriod.mock.calls.some((call) => isDeepStrictEqual(call.arguments, [750])),
-    );
+    globalThis.assertCalledWith(renderer.setDeformationScale, 10);
+    globalThis.assertCalledWith(animation.setPeriod, 750);
     assert.equal(animation.start.mock.callCount(), 1);
     assert.equal(changed.mock.callCount(), 1);
   });
@@ -513,10 +501,7 @@ describe("Graviss result loading", () => {
     assert.equal(viewer.resultsState.playing, false);
     assert.equal(viewer.resultsState.cyclePosition, null);
     assert.equal(viewer.resultsError, null);
-    assert.deepEqual(
-      renderer.setResult.mock.calls.map((call) => call.arguments),
-      [[null]],
-    );
+    assert.deepEqual(globalThis.callArgs(renderer.setResult), [[null]]);
     assert.deepEqual(viewer.getResultLoadState(), {
       pendingLoadCaseId: null,
       displayedLoadCaseId: null,
@@ -546,10 +531,7 @@ describe("Graviss result loading", () => {
     assert.equal(viewer.session.getResult.mock.callCount(), 1);
     assert.equal(viewer.resultsState.scale, 100);
     assert.equal(viewer.resultsState.playing, false);
-    assert.deepEqual(
-      renderer.setResult.mock.calls.map((call) => call.arguments),
-      [[null]],
-    );
+    assert.deepEqual(globalThis.callArgs(renderer.setResult), [[null]]);
   });
 
   it("settles pending callers on destruction and ignores the late completion", async (t) => {
@@ -623,10 +605,7 @@ describe("Graviss result loading", () => {
     reads.get(3).resolve(result);
     assert.deepEqual(await first, null);
     assert.deepEqual(await latest, result);
-    assert.deepEqual(
-      replacement.setResult.mock.calls.map((call) => call.arguments),
-      [[result]],
-    );
+    assert.deepEqual(globalThis.callArgs(replacement.setResult), [[result]]);
   });
 
   it("discards a retried index from an adopted session before validation or restoring graphics", async (t) => {

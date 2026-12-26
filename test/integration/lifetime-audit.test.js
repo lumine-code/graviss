@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 describe("Graviss concrete source lifetimes", () => {
   let main, viewers, model, TestSession, pointerListeners;
   beforeEach(async (t) => {
@@ -64,8 +63,8 @@ describe("Graviss concrete source lifetimes", () => {
         clientY: bounds.top + 20,
       }),
     );
-    pointerListeners = window.addEventListener.mock.calls
-      .map((call) => call.arguments)
+    pointerListeners = globalThis
+      .callArgs(window.addEventListener)
       .filter(([name]) => ["pointermove", "pointerup", "pointercancel"].includes(name));
     assert.deepEqual(
       pointerListeners.map(([name]) => name),
@@ -73,11 +72,7 @@ describe("Graviss concrete source lifetimes", () => {
     );
     viewer.destroy();
     for (const [name, callback, capture] of pointerListeners) {
-      assert.ok(
-        window.removeEventListener.mock.calls.some((call) =>
-          isDeepStrictEqual(call.arguments, [name, callback, capture]),
-        ),
-      );
+      globalThis.assertCalledWith(window.removeEventListener, name, callback, capture);
     }
     assert.equal(viewer.element.isConnected, false);
   });
@@ -181,10 +176,7 @@ describe("Graviss concrete source lifetimes", () => {
       else send(reason, 7, 100);
       send("pointermove", 7, 120);
       send("pointerup", 7, 140);
-      assert.deepEqual(
-        complete.mock.calls.map((call) => call.arguments),
-        [[null]],
-      );
+      assert.deepEqual(globalThis.callArgs(complete), [[null]]);
       assert.equal(marquee.hidden, true);
       assert.equal(canvas.classList.contains("is-selecting-region"), false);
       assert.equal(renderer.controls.enabled, true);
@@ -199,10 +191,7 @@ describe("Graviss concrete source lifetimes", () => {
     const complete = t.mock.fn(() => renderer.destroy());
     assert.equal(renderer.beginRegionSelection(complete), true);
     assert.doesNotThrow(() => renderer.destroy());
-    assert.deepEqual(
-      complete.mock.calls.map((call) => call.arguments),
-      [[null]],
-    );
+    assert.deepEqual(globalThis.callArgs(complete), [[null]]);
     assert.equal(dispose.mock.callCount(), 1);
   });
 
@@ -234,7 +223,7 @@ describe("Graviss concrete source lifetimes", () => {
       const animationSubscription = viewer.onDidChangeAnimationPosition(position);
       try {
         viewer.renderer.getAnimation().seek(0.5);
-        assert.ok(position.mock.calls.some((call) => isDeepStrictEqual(call.arguments, [0.5])));
+        globalThis.assertCalledWith(position, 0.5);
       } finally {
         animationSubscription.dispose();
       }

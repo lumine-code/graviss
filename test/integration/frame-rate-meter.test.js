@@ -53,7 +53,7 @@ describe("Graviss frame-rate meter", () => {
     meter.record(1000);
     assert.equal(timers.size, 1);
     meter.dispose();
-    assert.ok(timers.size === 0);
+    assert.equal(timers.size, 0);
   });
 
   it("invokes browser timers without changing their receiver", () => {
