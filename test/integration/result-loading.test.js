@@ -4,16 +4,6 @@ const { memberComponents } = require("../support/member-components");
 const { CompositeDisposable, Emitter } = require("lumine");
 const { Animation } = require("../../lib/animation");
 
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-}
-
 function resultFor(loadCaseId) {
   return {
     kind: "displacement",
@@ -81,7 +71,7 @@ function createViewer(t) {
     recordResultsState: t.mock.fn(),
     session: {
       getResult: t.mock.fn(({ loadCaseId }) => {
-        const read = deferred();
+        const read = Promise.withResolvers();
         reads.set(loadCaseId, read);
         metrics.active += 1;
         metrics.maximum = Math.max(metrics.maximum, metrics.active);
@@ -558,7 +548,7 @@ describe("Graviss result loading", () => {
     const oldSession = viewer.session;
     const first = viewer.selectLoadCase(1);
     const queued = viewer.selectLoadCase(2);
-    const nextRead = deferred();
+    const nextRead = Promise.withResolvers();
     const session = {
       describe: async () => ({}),
       getGeometry: async () => viewer.geometry,
@@ -610,7 +600,7 @@ describe("Graviss result loading", () => {
 
   it("discards a retried index from an adopted session before validation or restoring graphics", async (t) => {
     const { viewer, renderer } = fixture;
-    const indexRead = deferred();
+    const indexRead = Promise.withResolvers();
     viewer.description = { capabilities: { results: { loadCases: true, displacement: true } } };
     viewer.session.getLoadCases = t.mock.fn(() => indexRead.promise);
     viewer.graphics = [{ results: { loadCaseId: 3 } }];
@@ -648,7 +638,7 @@ describe("Graviss result loading", () => {
 
   it("discards an index completed after destruction without validating or notifying", async (t) => {
     const { viewer } = fixture;
-    const indexRead = deferred();
+    const indexRead = Promise.withResolvers();
     viewer.description = { capabilities: { results: { loadCases: true, displacement: true } } };
     viewer.session.getLoadCases = t.mock.fn(() => indexRead.promise);
     const index = viewer.readLoadCases();
@@ -669,8 +659,8 @@ describe("Graviss result loading", () => {
 
   it("keeps the latest index retry when an earlier retry fails after it succeeded", async (t) => {
     const { viewer, reads } = fixture;
-    const firstRead = deferred();
-    const latestRead = deferred();
+    const firstRead = Promise.withResolvers();
+    const latestRead = Promise.withResolvers();
     viewer.description = { capabilities: { results: { loadCases: true, displacement: true } } };
     const requests = [firstRead.promise, latestRead.promise];
     viewer.session.getLoadCases = t.mock.fn(() => requests.shift());
