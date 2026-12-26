@@ -48,8 +48,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      LUMINE_JASMINE_REPORTER: list
     steps:
       - uses: actions/checkout@v7
         with:
@@ -102,7 +100,7 @@ jobs:
       - name: Install declared spec packages
         working-directory: lumine
         run: node script/install-spec-packages.js --package ../graviss --home "$RUNNER_TEMP/graviss-home" --github-env "$GITHUB_ENV"
-      - name: Run the Jasmine spec suite
+      - name: Run the integration tests
         working-directory: lumine
         timeout-minutes: 20
         run: |
@@ -112,7 +110,7 @@ jobs:
           export TMPDIR="$TEMP"
           mkdir -p "$LUMINE_HOME" "$TEMP"
           if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run --auto-servernum npm start -- --test ../graviss/spec
+            xvfb-run --auto-servernum node script/test-renderer.js ../graviss/test/integration
           elif [ "$RUNNER_OS" = macOS ]; then
             # The headless Intel runner exposes no usable hardware GL device.
             # ANGLE loads Vulkan dynamically; keep the CI loader external to
@@ -122,7 +120,7 @@ jobs:
             node -e "if (!process.env.DYLD_LIBRARY_PATH.includes(process.env.GRAVISS_VULKAN_LIBRARY_DIR)) throw new Error('The owned Vulkan loader path was not preserved'); console.log('Vulkan loader path:', process.env.DYLD_LIBRARY_PATH)"
             # Invoke Node explicitly so npm's protected system-shell hop cannot
             # purge the loader variables before the Electron CLI spawns it.
-            node ./node_modules/electron/cli.js --no-sandbox --enable-logging . -f --dev --use-gl=angle --use-angle=swiftshader --test ../graviss/spec
+            node script/test-renderer.js --use-gl=angle --use-angle=swiftshader ../graviss/test/integration
           else
-            npm start -- --test ../graviss/spec
+            node script/test-renderer.js ../graviss/test/integration
           fi
