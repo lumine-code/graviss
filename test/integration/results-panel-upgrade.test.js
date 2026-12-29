@@ -449,6 +449,53 @@ describe("the Results panel case browser and precise controls", () => {
     assert.ok(isCloseTo(Number(panel.positionSlider.value), -50, 8));
   });
 
+  it("pauses animation updates behind another panel and catches up on reveal", async (t) => {
+    await openViewer();
+    await viewer.selectLoadCase(101);
+    const animate = t.mock.method(panel, "renderPosition");
+    const pane = lumine.workspace.paneForItem(panel);
+    const filter = mainModule.getFilterPanel();
+    pane.activateItem(filter);
+    animate.mock.resetCalls();
+    viewer.emitter.emit("did-change-animation-position", 0.125);
+    viewer.emitter.emit("did-change-animation-position", 0.25);
+    assert.equal(animate.mock.callCount(), 0);
+    t.mock.method(viewer, "getAnimationPosition", () => 0.25);
+    pane.activateItem(panel);
+    assert.ok(isCloseTo(Number(panel.positionSlider.value), 50, 8));
+    assert.equal(animate.mock.callCount(), 1);
+    viewer.emitter.emit("did-change-animation-position", 0.125);
+    assert.ok(isCloseTo(Number(panel.positionSlider.value), 14.6, 1));
+  });
+
+  it("moves the keyboard preview without rewriting unrelated load case rows", async (t) => {
+    await openViewer();
+    await viewer.selectLoadCase(101);
+    const render = t.mock.method(panel, "renderCases");
+    const previous = panel.caseRows.get("number:102");
+    const next = panel.caseRows.get("number:901");
+    const observer = new MutationObserver(() => {});
+    observer.observe(panel.caseRows.get("number:2000"), {
+      childList: true,
+      attributes: true,
+      subtree: true,
+    });
+    try {
+      panel.previewTo(1);
+      assert.equal(previous.classList.contains("graviss-case-preview"), true);
+      panel.previewTo(2);
+      assert.equal(previous.classList.contains("graviss-case-preview"), false);
+      assert.equal(next.classList.contains("graviss-case-preview"), true);
+      assert.equal(panel.caseList.getAttribute("aria-activedescendant"), next.id);
+      assert.equal(render.mock.callCount(), 0);
+      viewer.setAnimationPosition(0.25);
+      assert.deepEqual(observer.takeRecords(), []);
+    } finally {
+      observer.disconnect();
+      panel.cancelPreview();
+    }
+  });
+
   it("keeps System separate from the case filter and labels colours with true displacement units", async () => {
     await openViewer();
     await viewer.selectLoadCase(101);
