@@ -2,6 +2,9 @@
 
 Explore finite element models in an interactive engineering viewport.
 
+> [!WARNING]
+> **This package is deprecated.** This repository is archived and no longer maintained. The documentation below is kept for historical reference.
+
 ## Features
 
 - **Engineering viewport**: orbits and zooms about the element under the pointer, pans, fits, and switches between standard camera views and projection modes.
